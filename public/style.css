@@ -39,3 +39,44 @@ body.host-screen{height:100vh;height:100dvh;min-height:0;display:flex;flex-direc
 .host-screen #app[data-phase="results"]>#next,.host-screen #app[data-phase="final"]>#new{flex:0 0 auto}
 @media(max-height:570px){.host-screen header a{font-size:22px}.host-screen #app .hero p{font-size:12px}.host-screen #app .option .detail{font-size:11px}.host-screen #app .option .risk-label{font-size:10px}.host-screen #app .risk-meter{margin:3px 0 5px}.host-screen .rank-list{--rank-height:38px}.host-screen #app[data-phase="round"]>h1{display:none}.host-screen #app .option hr{margin:5px 0}}
 @media(max-height:500px) and (min-width:640px){.host-screen #app[data-phase="round"]{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);align-content:stretch}.host-screen #app[data-phase="round"]>.room-heading,.host-screen #app[data-phase="round"]>.row,.host-screen #app[data-phase="round"]>.bar{grid-column:1/-1}.host-screen #app[data-phase="round"]>.grid{grid-column:1;align-self:stretch}.host-screen #app[data-phase="round"]>.submission-panel{grid-column:2;align-self:stretch;display:flex;flex-direction:column;justify-content:center}.host-screen #app .host-lobby{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);justify-items:center;align-content:center;gap:5px}.host-screen .host-lobby .eyebrow,.host-screen .host-lobby .code,.host-screen .host-lobby .qr,.host-screen .host-lobby p:first-of-type,.host-screen .host-lobby #copy{grid-column:1}.host-screen .host-lobby h2{grid-column:2;grid-row:2}.host-screen .host-lobby .lobby-names{grid-column:2;grid-row:3}.host-screen .host-lobby #next{grid-column:2;grid-row:4}}
+
+/* Persistent room access, auto-pass state and final awards. */
+.live-join{display:flex;align-items:center;gap:10px;min-width:0}
+.live-join .qr{width:clamp(42px,7vh,72px);height:clamp(42px,7vh,72px);padding:4px;flex-shrink:0}
+.live-join .code{font-size:clamp(20px,3.8vh,34px);font-weight:700;color:var(--lime);line-height:1.1}
+.live-join .eyebrow{display:block;font-size:9px;letter-spacing:1px}
+.live-join #copy{font-size:12px;white-space:nowrap}
+.host-screen #app .live-join #copy{padding:8px 10px}
+.cashless{text-align:center;padding:36px 20px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-color:#79934b;background:radial-gradient(ellipse at center,#293b27,var(--panel) 75%);animation:reveal .45s ease-out both}
+.cashless-icon{display:grid;place-items:center;border:2px solid var(--lime);border-radius:50%;width:72px;height:72px;font-size:38px;font-weight:700;color:var(--lime);margin:0 0 22px}
+.cashless h1{font-size:clamp(32px,6vw,56px);margin:10px 0}
+.cashless p{max-width:480px;margin:10px 0}
+.cashless .notice{border-left:0;border-radius:10px;color:var(--lime)}
+.host-screen #app .removed-notice{margin:0;padding:6px 12px;font-size:12px}
+.podium{position:relative;overflow:hidden;text-align:center;border:1px solid #597243;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#344b28 0%,#17241e 65%);padding:clamp(14px,3vh,32px);isolation:isolate}
+.podium:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(circle,#e7cf69 1.4px,transparent 2px),radial-gradient(circle,#d0fa76 1px,transparent 2px);background-position:12px 5px,38px 27px;background-size:67px 59px,83px 91px;opacity:.25}
+.podium-heading h1{font-size:clamp(30px,6vw,60px);margin:6px 0 12px}
+.podium-stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:clamp(5px,1.6vw,18px);max-width:740px;margin:auto}
+.podium-place{display:flex;flex-direction:column;align-items:center;min-width:0;color:var(--medal);animation:podium-rise .7s cubic-bezier(.18,.89,.32,1.15) both;--step:60px}
+.place-1{--medal:#f9dc78;--step:100px;grid-column:2;grid-row:1;animation-delay:.25s}
+.place-2{--medal:#c9d6dc;--step:72px;grid-column:1;grid-row:1;animation-delay:.1s}
+.place-3{--medal:#d7a57e;--step:48px;grid-column:3;grid-row:1}
+.podium-medal{width:clamp(32px,6vw,54px);aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--medal);background:#152019;border-radius:50%;font-size:clamp(18px,3vw,30px);font-weight:700;margin-bottom:6px;box-shadow:0 0 18px color-mix(in srgb,var(--medal),transparent 75%)}
+.place-1 .podium-medal{background:#f9dc78;color:#393012}
+.podium-name{width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--ink);font-size:clamp(13px,2.4vw,25px)}
+.podium-place small{font-size:clamp(10px,1.6vw,15px);white-space:nowrap;font-weight:600;margin:3px 0 8px}
+.podium-step{display:grid;place-items:center;width:100%;height:var(--step);border-radius:10px 10px 3px 3px;background:linear-gradient(140deg,color-mix(in srgb,var(--medal),#fff 15%),color-mix(in srgb,var(--medal),#151b17 50%));color:#172019;box-shadow:0 8px 22px #0005;border-top:2px solid var(--medal)}
+.podium-step span{font-size:clamp(24px,5vw,54px);font-weight:700}
+@keyframes podium-rise{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.host-screen #app .podium{padding:clamp(8px,1.5vh,18px)}
+.host-screen #app .podium-heading h1{font-size:clamp(22px,4vh,42px);margin:3px 0 8px}
+.host-screen .podium-place{--step:clamp(20px,7vh,64px)}
+.host-screen .place-1{--step:clamp(30px,11vh,105px)}
+.host-screen .place-2{--step:clamp(25px,8.5vh,80px)}
+.host-screen .podium-medal{width:clamp(24px,4vh,45px);font-size:clamp(12px,2.5vh,24px);margin:0 0 3px}
+.host-screen .podium-name{font-size:clamp(12px,2.5vh,24px)}
+.host-screen .podium-place small{font-size:clamp(10px,1.7vh,15px);margin:2px 0 4px}
+.host-screen .podium-step span{font-size:clamp(16px,4vh,42px)}
+@media(max-height:570px){.host-screen #app .live-join .qr{width:42px;height:42px}.host-screen #app .live-join #copy{font-size:10px;padding:6px}.host-screen #app .podium-heading h1{margin:0 0 4px}.host-screen #app .podium-place{--step:20px}.host-screen #app .place-1{--step:32px}.host-screen #app .place-2{--step:26px}}
+@media(max-width:400px){.live-join{gap:5px}.live-join .eyebrow{font-size:8px}.host-screen #app .live-join #copy{font-size:10px;padding:6px}.host-screen #app #leave{font-size:12px;padding:8px}.podium-place small{font-size:10px}}
+@media(max-height:500px) and (min-width:640px){.host-screen #app[data-phase="final"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.host-screen #app[data-phase="final"]>.room-heading,.host-screen #app[data-phase="final"]>#new{grid-column:1/-1}.host-screen #app[data-phase="final"]>.podium{align-self:stretch;display:flex;flex-direction:column;justify-content:center}.host-screen #app[data-phase="final"]>.host-board{min-height:0}}

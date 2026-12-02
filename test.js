@@ -67,3 +67,36 @@ test('timer resolves even when players do not submit',()=>{
   action({...h,action:'next'});rooms.get(h.code).deadline=Date.now()-1;
   assert.equal(action({...h,action:'next',expectedPhase:'round',round:0}).phase,'results');rooms.clear();
 });
+test('cashless players auto-pass until their investments mature',()=>{
+  const h=action({action:'create'}),p=action({action:'join',code:h.code,name:'All in'});
+  const call=(s,actionName,extra={})=>action({...s,action:actionName,...extra});
+  call(h,'next');call(p,'invest',{round:0,amount:1000,option:1});call(h,'next');
+  for(let round=1;round<=2;round++){
+    const state=call(h,'next');assert.equal(state.answered,1);assert.equal(state.autoPassed,1);
+    assert.equal(call(p,'state').me.choice.auto,true);
+    assert.throws(()=>call(p,'invest',{round,amount:0}),/Already submitted/);
+    call(h,'next');
+  }
+  assert.ok(call(p,'state').me.cash>0);assert.equal(call(h,'next').answered,0);
+  assert.equal(call(p,'state').me.choice,null);rooms.clear();
+});
+test('late joins work during rounds and results; three missed rounds remove only inactive players',()=>{
+  const h=action({action:'create'}),idle=action({action:'join',code:h.code,name:'Idle'});
+  const call=(s,actionName,extra={})=>action({...s,action:actionName,...extra});
+  const expire=()=>{rooms.get(h.code).deadline=Date.now()-1;return call(h,'state')};
+  call(h,'next');
+  const active=action({action:'join',code:h.code,name:'Active'});
+  assert.equal(call(h,'state').count,2);assert.equal(call(active,'state').me.cash,1000);
+  call(active,'invest',{round:0,amount:0});expire();
+  const late=action({action:'join',code:h.code,name:'Late'});
+  assert.equal(call(late,'state').phase,'results');
+  call(h,'next');call(active,'invest',{round:1,amount:0});expire();
+  call(h,'next');call(active,'invest',{round:2,amount:0});
+  const result=expire();assert.equal(result.count,2);assert.deepEqual(result.removed,['Idle']);
+  assert.throws(()=>call(idle,'state'),/Removed after 3 inactive rounds/);
+  assert.equal(call(active,'state').me.name,'Active');assert.equal(call(late,'state').me.name,'Late');
+  call(h,'next');call(active,'invest',{round:3,amount:0});call(late,'invest',{round:3,amount:0});call(h,'next');
+  for(let i=4;i<8;i++){call(h,'next');call(active,'invest',{round:i,amount:0});call(late,'invest',{round:i,amount:0});call(h,'next')}
+  assert.throws(()=>action({action:'join',code:h.code,name:'Too late'}),/Game has ended/);
+  call(h,'next');assert.throws(()=>action({action:'join',code:h.code,name:'Too late'}),/Game has ended/);rooms.clear();
+});
