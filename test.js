@@ -11,7 +11,32 @@ test('exact configured probabilities and payout formulas',()=>{
   assert.equal(payout(1000,rounds[0][0],false),1610.51);
   assert.equal(payout(1000,rounds[0][0],true),700);
   assert.equal(payout(1000,rounds[4][0],false),1500);
-  assert.equal(payout(1000,rounds[4][1],false),1538.62);
+  assert.equal(payout(1000,rounds[4][1],false),1610.51);
+});
+test('every investment matures by the last round and risk has a meaningful tradeoff',()=>{
+  const expected=o=>payout(1000,o,false)*(1-o.risk/100)+payout(1000,o,true)*o.risk/100;
+  rounds.forEach((options,index)=>{
+    for(const o of options)assert.ok(o.lock>=0&&index+1+o.lock<=rounds.length,o.name);
+    const [safer,riskier]=[...options].sort((a,b)=>a.risk-b.risk);
+    if(safer.risk===riskier.risk)return;
+    assert.ok(expected(riskier)<=expected(safer)*1.25,riskier.name+' expected return premium');
+    assert.ok(riskier.loss>safer.loss,riskier.name+' downside');
+  });
+  assert.ok(rounds.at(-1).every(o=>o.lock===0));
+  assert.ok(Math.abs(expected(rounds.at(-1)[0])-expected(rounds.at(-1)[1]))<30);
+  // Expected terminal wealth for all-in strategies, accounting for missed rounds
+  // while money is locked. This is an exact expectation, not a random simulation.
+  function strategy(mode){
+    const values=Array(rounds.length+1).fill(1);
+    for(let i=rounds.length-1;i>=0;i--){
+      const choices=[...rounds[i]].sort((a,b)=>a.risk-b.risk);
+      const returns=choices.map(o=>expected(o)/1000*values[i+1+o.lock]);
+      values[i]=mode==='mixed'?Math.max(values[i+1],...returns):returns[mode==='safe'?0:1];
+    }
+    return values[0]*1000;
+  }
+  assert.ok(strategy('safe')>strategy('risky'));
+  assert.ok(strategy('mixed')>strategy('safe'));
 });
 test('full game, live submissions and delayed settlement',()=>{
   const h=action({action:'create'}),p=action({action:'join',code:h.code,name:'Test'}),q=action({action:'join',code:h.code,name:'Test 2'});
@@ -35,7 +60,7 @@ test('full game, live submissions and delayed settlement',()=>{
   for(let i=2;i<8;i++){call(h,'next');if(i===7)call(p,'invest',{round:i,amount:50,option:1});else skip(p,i);skip(q,i);call(h,'next')}
   const s=call(h,'next');assert.equal(s.phase,'final');assert.equal(s.leaderboard[0].locked,0);
   const investments=call(p,'state').me.investments;
-  assert.ok(investments.every(i=>i.done));assert.equal(investments.at(-1).finalSettlement,true);rooms.clear();
+  assert.ok(investments.every(i=>i.done));assert.equal(investments.at(-1).settledAt,8);assert.equal(investments.at(-1).finalSettlement,false);rooms.clear();
 });
 test('timer resolves even when players do not submit',()=>{
   const h=action({action:'create'});action({action:'join',code:h.code,name:'Idle'});

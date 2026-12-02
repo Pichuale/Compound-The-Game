@@ -1,13 +1,13 @@
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
 const rounds=[
- [['Steady Growth',10,10,30,5,1],['High Roller',15,25,35,5,2]],
- [['Treasury Fund',5,0,0,3,1],['Emerging Markets',18,25,40,5,3]],
- [['Property Fund',8,5,20,5,2],['Startup Fund',30,45,60,5,3]],
+ [['Steady Growth',10,10,30,5,1],['High Roller',15,30,45,5,2]],
+ [['Treasury Fund',5,0,0,3,1],['Emerging Markets',14,35,55,5,3]],
+ [['Property Fund',8,5,20,5,2],['Startup Fund',22,45,60,5,3]],
  [['Long Horizon',7,5,25,10,3],['Quick Turnaround',12,15,30,3,1]],
- [['Simple Savings',10,0,0,5,1,true],['Compound Savings',9,0,0,5,1]],
- [['Dividend Fund',11,10,25,5,2],['Tech Venture',26,35,50,5,3]],
- [['Balanced Fund',9,5,20,5,1],['Expansion Fund',20,25,45,5,2]],
- [['Final Reserve',6,0,0,3,1],['Moonshot',35,50,65,5,3]]
+ [['Simple Savings',10,0,0,5,0,true],['Compound Savings',10,0,0,5,1]],
+ [['Dividend Fund',11,10,25,5,1],['Tech Venture',20,45,65,5,2]],
+ [['Balanced Fund',9,5,20,5,0],['Expansion Fund',18,40,60,5,1]],
+ [['Final Reserve',10,0,0,3,0],['Moonshot',22,55,75,5,0]]
 ].map(r=>r.map(([name,rate,risk,loss,years,lock,simple=false])=>({name,rate,risk,loss,years,lock,simple})));
 const rooms=new Map(), token=()=>crypto.randomBytes(24).toString('hex'), money=x=>Math.round(x*100)/100;
 function fail(msg,status=400){throw Object.assign(new Error(msg),{status})}
